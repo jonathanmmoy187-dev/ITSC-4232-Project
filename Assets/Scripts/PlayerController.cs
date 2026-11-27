@@ -2,7 +2,7 @@ using UnityEngine;
 using System;
 using UnityEngine.InputSystem;
 
-public class Character : MonoBehaviour
+public class PlayerController : MonoBehaviour
 {
 
     [Header("Movement")]
@@ -13,27 +13,43 @@ public class Character : MonoBehaviour
     [SerializeField] private float invincibilityTime = 0.5f;
 
     [Header("Visuals")]
-    [SerializeField] private SpriteRenderer SpriteRenderer;
+    [SerializeField] private Transform visualRoot;
+    //Tick if character faces right by default
+    [SerializeField] private bool facesRightByDefault = true;
 
-    public float CurrentHealth {get; private set;}
+    [Header("Animation")]
+    [SerializeField] private Animator animator;
+    [Tooltip("Exact name of the idle state in your Animator Controller.")]
+    [SerializeField] private string idleState = "Idle";
+    [Tooltip("Exact name of the walk/run state in your Animator Controller.")]
+    [SerializeField] private string walkState = "Walk";
+    [SerializeField] private float crossFadeTime = 0.1f;
+
+    public float CurrentHealth { get; private set; }
     public float MaxHealth => maxHealth;
-    public Vector2 MoveDirection {get; private set;}
-    public Vector2 LastFacing { get; private set;} = Vector2.right;
+    public Vector2 MoveDirection { get; private set; }
+    public Vector2 LastFacing { get; private set; } = Vector2.right; // handy for aimed weapons later
+
+    public event Action<float, float> OnHealthChanged; 
+    public event Action OnDeath;
 
     private Rigidbody2D rb;
     private float invincibleUntil;
     private bool isDead;
+    private int currentStateHash;
 
     private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
-        rb.gravityScale = 0f;
+        rb.gravityScale = 0f;                 
         rb.freezeRotation = true;
-        rb.interpolation = RigidInterpolation2D.Interpolate;
+        rb.interpolation = RigidbodyInterpolation2D.Interpolate;
 
-        if (SpriteRenderer == null) {
-            spriteRenderer = GetCOmponentInChildren<SpriteRenderer>();
-        }
+        if (animator == null)
+            animator = GetComponentInChildren<Animator>();
+
+        if (visualRoot == null)
+            visualRoot = animator != null ? animator.transform : transform;
 
         CurrentHealth = maxHealth;
     }
@@ -50,14 +66,17 @@ public class Character : MonoBehaviour
         if (isDead) return;
 
         MoveDirection = ReadInput();
+        bool isMoving = MoveDirection.sqrMagnitude > 0.01f;
 
-        if (MoveDirection.sqrMagnitude > 0.01f) {
+        if (isMoving)
+        {
             LastFacing = MoveDirection;
 
-            if (spriteRenderer != null && Mathf.Abs(MoveDirection.x) > 0.01f) {
-                spriteRenderer.flipX = MoveDirection.x < 0f;
-            }
+            if (Mathf.Abs(MoveDirection.x) > 0.01f)
+                FaceDirection(MoveDirection.x > 0f);
         }
+
+        PlayState(isMoving ? walkState : idleState);
     }
 
     private void FixedUpdate()
@@ -65,6 +84,29 @@ public class Character : MonoBehaviour
         if (isDead) return;
 
         rb.MovePosition(rb.position + MoveDirection *(moveSpeed * Time.fixedDeltaTime));
+    }
+
+    private void FaceDirection(bool facingRight)
+    {
+        if (visualRoot == null) return;
+
+        // Negate X scale to mirror the whole rig keeping its size.
+        float sign = (facingRight == facesRightByDefault) ? 1f : -1f;
+        Vector3 scale = visualRoot.localScale;
+        scale.x = Mathf.Abs(scale.x) * sign;
+        visualRoot.localScale = scale;
+    }
+
+    private void PlayState(string stateName)
+    {
+        if (animator == null || string.IsNullOrEmpty(stateName)) return;
+
+        int hash = Animator.StringToHash(stateName);
+        if (hash == currentStateHash) return;           // already playing it
+        if (!animator.HasState(0, hash)) return;        // state name not found, then skip
+
+        animator.CrossFade(hash, crossFadeTime);
+        currentStateHash = hash;
     }
 
     private Vector2 ReadInput()
@@ -78,6 +120,8 @@ public class Character : MonoBehaviour
             if (kb.aKey.isPressed || kb.leftArrowKey.isPressed) input.x -= 1;
             if (kb.dKey.isPressed || kb.rightArrowKey.isPressed) input.x += 1;
         }
+
+        return Vector2.ClampMagnitude(input, 1f);
     }
 
     public void TakeDamage(float amount) 
@@ -105,7 +149,7 @@ public class Character : MonoBehaviour
     {
         isDead = true;
         rb.linearVelocity = Vector2.zero;
-        onDeath?.Invoke();
+        OnDeath?.Invoke();
         //ToDo: Add game over screen
     }
 }
