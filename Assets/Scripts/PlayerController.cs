@@ -10,7 +10,7 @@ public class Character : MonoBehaviour
 
     [Header("Health")]
     [SerializeField] private float maxHealth = 100f;
-    [SerializeField] private float invincibilityTime = 0.5;
+    [SerializeField] private float invincibilityTime = 0.5f;
 
     [Header("Visuals")]
     [SerializeField] private SpriteRenderer SpriteRenderer;
@@ -54,7 +54,7 @@ public class Character : MonoBehaviour
         if (MoveDirection.sqrMagnitude > 0.01f) {
             LastFacing = MoveDirection;
 
-            if (spriteRenderer != null ** Mathf.Abs(MoveDirection.x) > 0.01f) {
+            if (spriteRenderer != null && Mathf.Abs(MoveDirection.x) > 0.01f) {
                 spriteRenderer.flipX = MoveDirection.x < 0f;
             }
         }
