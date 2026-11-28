@@ -1,6 +1,7 @@
 using UnityEngine;
 using System;
 using UnityEngine.InputSystem;
+using UnityEngine.Tilemaps;
 
 public class PlayerController : MonoBehaviour
 {
@@ -24,6 +25,11 @@ public class PlayerController : MonoBehaviour
     [Tooltip("Exact name of the walk/run state in your Animator Controller.")]
     [SerializeField] private string walkState = "Walk";
     [SerializeField] private float crossFadeTime = 0.1f;
+
+    [Header("Terrain")]
+    [SerializeField] private Tilemap walkableTilemap;
+    [SerializeField] private Tilemap blockedTilemap;
+    [SerializeField] private Vector2 feetOffset = new Vector2(0f, -0.3f);
 
     public float CurrentHealth { get; private set; }
     public float MaxHealth => maxHealth;
@@ -83,7 +89,31 @@ public class PlayerController : MonoBehaviour
     {
         if (isDead) return;
 
-        rb.MovePosition(rb.position + MoveDirection *(moveSpeed * Time.fixedDeltaTime));
+        Vector2 step = MoveDirection * (moveSpeed * Time.fixedDeltaTime);
+        Vector2 newPos = rb.position;
+
+        // Test X and Y separately so the player slides along the shoreline
+        // instead of getting stuck when moving diagonally into water.
+        if (CanStandAt(newPos + new Vector2(step.x, 0f)))
+            newPos.x += step.x;
+
+        if (CanStandAt(newPos + new Vector2(0f, step.y)))
+            newPos.y += step.y;
+
+        rb.MovePosition(newPos);
+    }
+
+    private bool CanStandAt(Vector2 worldPos)
+    {
+        Vector2 point = worldPos + feetOffset;
+
+        if (walkableTilemap != null && !walkableTilemap.HasTile(walkableTilemap.WorldToCell(point)))
+            return false;
+
+        if (blockedTilemap != null && blockedTilemap.HasTile(blockedTilemap.WorldToCell(point)))
+            return false;
+
+        return true;
     }
 
     private void FaceDirection(bool facingRight)
