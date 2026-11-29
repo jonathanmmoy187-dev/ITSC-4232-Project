@@ -1,5 +1,7 @@
-using UnityEngine;
 using System;
+using System.Drawing;
+using System.Runtime.CompilerServices;
+using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Tilemaps;
 
@@ -26,9 +28,12 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private string walkState = "Walk";
     [SerializeField] private float crossFadeTime = 0.1f;
 
+    //Used for terrain collisions and path buffs
     [Header("Terrain")]
     [SerializeField] private Tilemap walkableTilemap;
     [SerializeField] private Tilemap blockedTilemap;
+    [SerializeField] private Tilemap buffedTilemap;
+    [SerializeField] private float roadSpeedMult = 1.5f;
     [SerializeField] private Vector2 feetOffset = new Vector2(0f, -0.3f);
 
     public float CurrentHealth { get; private set; }
@@ -89,7 +94,7 @@ public class PlayerController : MonoBehaviour
     {
         if (isDead) return;
 
-        Vector2 step = MoveDirection * (moveSpeed * Time.fixedDeltaTime);
+        Vector2 step = MoveDirection * (moveSpeed * GetRoadSpeed(rb.position) * Time.fixedDeltaTime);
         Vector2 newPos = rb.position;
 
         // Test X and Y separately so the player slides along the shoreline
@@ -181,5 +186,15 @@ public class PlayerController : MonoBehaviour
         rb.linearVelocity = Vector2.zero;
         OnDeath?.Invoke();
         //ToDo: Add game over screen
+    }
+
+    private float GetRoadSpeed(Vector2 worldPos)
+    {
+        if (buffedTilemap != null && buffedTilemap.HasTile(buffedTilemap.WorldToCell(worldPos + feetOffset)))
+        {
+            return roadSpeedMult;
+        }
+        return 1f;
+
     }
 }
