@@ -37,7 +37,7 @@ public class XPGem : MonoBehaviour
 
         if (distance <= collectDistance) {
             collected = true;
-            player.addXP(xpValue);
+            player.AddXP(xpValue);
             Destroy(gameObject);
         }
     }
