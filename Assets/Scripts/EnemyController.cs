@@ -8,6 +8,9 @@ public class EnemyController : MonoBehaviour
     [SerializeField] private float maxHealth = 10f;
     [SerializeField] private float contactDamage = 5f;
 
+    [Header("Drop")]
+    [SerializeField] private XPGem xpGemPrefab;
+
     [Header("Visual")]
     [SerializeField] private SpriteRenderer spriteRenderer;
 
@@ -31,18 +34,20 @@ public class EnemyController : MonoBehaviour
         CurrentHealth = maxHealth;
     }
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    private void Start()
     {
         findTarget();
     }
 
     // Update is called once per frame
     //Check if dead and reset target acquisition on frame update
-    void Update()
+    private void FixedUpdate()
     {
         if (isDead) return;
 
-        if (target == null) {
+        // If the player isn't found yet (or was destroyed), try again.
+        if (target == null)
+        {
             findTarget();
             if (target == null) return;
         }
@@ -50,9 +55,9 @@ public class EnemyController : MonoBehaviour
         Vector2 direction = ((Vector2)target.position - rb.position).normalized;
         rb.MovePosition(rb.position + direction * (moveSpeed * Time.fixedDeltaTime));
 
-        if (spriteRenderer != null && Mathf.Abs(direction.x) > 0.01f) {
+        // Face the player (assumes sprite faces right by default)
+        if (spriteRenderer != null && Mathf.Abs(direction.x) > 0.01f)
             spriteRenderer.flipX = direction.x < 0f;
-        }
     }
 
     private void findTarget() 
@@ -89,7 +94,11 @@ public class EnemyController : MonoBehaviour
     {
         isDead = true;
         OnDied?.Invoke(this);
-        //Todo: add xp spawn on death
+        
+        if (xpGemPrefab != null) {
+            Instantiate(xpGemPrefab, transform.position, Quaternion.identity);
+        }
+
         Destroy(gameObject);
     }
 }

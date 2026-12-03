@@ -2,6 +2,12 @@ using UnityEngine;
 
 public class AutoWeapon : MonoBehaviour
 {
+    [Header("Info (shown in the level-up menu)")]
+    [SerializeField] private string weaponName;
+    [TextArea(2, 4)]
+    [SerializeField] private string description;
+    [SerializeField] private Sprite icon;
+    
     [Header("References")]
     [SerializeField] private Transform attackPivot;
     [SerializeField] private Animator attackAnimator;
@@ -12,6 +18,10 @@ public class AutoWeapon : MonoBehaviour
     [SerializeField] private float damage = 5f;
     [SerializeField] private float cooldown = 1f;
     [SerializeField] private float range = 6f;
+
+    public string DisplayName => string.IsNullOrEmpty(weaponName) ? name : weaponName;
+    public string Description => description;
+    public Sprite Icon => icon;
 
     private float timer;
     private int attackHash;
@@ -27,6 +37,14 @@ public class AutoWeapon : MonoBehaviour
             attackPivot.SetParent(null);
             attackPivot.localScale = Vector3.one;
         }
+    }
+
+    private void OnDestroy()
+    {
+        // The pivot was released from its parent in Awake, so it won't be destroyed
+        // along with this weapon automatically. Clean it up (matters when a weapon is removed).
+        if (attackPivot != null)
+            Destroy(attackPivot.gameObject);
     }
     // Update is called once per frame
     void Update()
