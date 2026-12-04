@@ -134,6 +134,13 @@ MonoBehaviour:
   contactDamage: 5
   xpGemPrefab: {fileID: 8226665197004504913, guid: 28d65c7c34e50234dbacc75bce4fe2ff, type: 3}
   spriteRenderer: {fileID: 0}
+  animator: {fileID: 0}
+  moveState: bat_fly
+  hurtState: bat_hurt
+  deathStates:
+  - bat_flytofall
+  - bat_fall
+  - bat_death
 --- !u!58 &8956045664487433913
 CircleCollider2D:
   m_ObjectHideFlags: 0

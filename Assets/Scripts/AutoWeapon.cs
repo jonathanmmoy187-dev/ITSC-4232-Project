@@ -68,6 +68,8 @@ public class AutoWeapon : MonoBehaviour
         float closestSqr = range * range;
 
         foreach (EnemyController enemy in enemies) {
+            if (enemy.IsDead) continue;
+
             float sqr = ((Vector2)enemy.transform.position - (Vector2)transform.position).sqrMagnitude;
             if (sqr <= closestSqr) {
                 closestSqr = sqr;

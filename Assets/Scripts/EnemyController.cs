@@ -1,5 +1,6 @@
 using UnityEngine;
 using System;
+using System.Collections;
 
 public class EnemyController : MonoBehaviour
 {
@@ -14,13 +15,22 @@ public class EnemyController : MonoBehaviour
     [Header("Visual")]
     [SerializeField] private SpriteRenderer spriteRenderer;
 
+    [Header("Animation")]
+    [SerializeField] private Animator animator;
+    [SerializeField] private string moveState = "Bat_Fly";
+    [SerializeField] private string hurtState = "Bat_Hurt";
+    [SerializeField] private string[] deathStates = { "Bat_FlyToFall", "Bat_Fall", "Bat_Death" };
+
     public float CurrentHealth {get; private set;}
+    public bool IsDead => isDead;
 
     public event Action<EnemyController> OnDied;
 
     private Rigidbody2D rb;
     private Transform target;
     private bool isDead;
+    private bool playingHurt;
+    private float hurtUntil;
 
     private void Awake()
     {
@@ -31,12 +41,26 @@ public class EnemyController : MonoBehaviour
         if (spriteRenderer == null)
             spriteRenderer = GetComponentInChildren<SpriteRenderer>();
 
+        if (animator == null)
+            animator = GetComponentInChildren<Animator>();
+
         CurrentHealth = maxHealth;
     }
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     private void Start()
     {
         findTarget();
+        ValidateAnimationStates();
+    }
+
+    private void Update()
+    {
+        // After the hurt animation has played, go back to the normal movement animation.
+        if (playingHurt && !isDead && Time.time >= hurtUntil)
+        {
+            playingHurt = false;
+            PlayState(moveState);
+        }
     }
 
     // Update is called once per frame
@@ -79,26 +103,100 @@ public class EnemyController : MonoBehaviour
         }
     }
 
-    public void TakeDamage(float amount) 
+    public void TakeDamage(float amount)
     {
         if (isDead) return;
 
         CurrentHealth -= amount;
 
-        if (CurrentHealth <= 0f) {
+        if (CurrentHealth <= 0f)
+        {
             Die();
+            return;
+        }
+
+        // Survived the hit: play the hurt animation (restarts if hit again).
+        if (!string.IsNullOrEmpty(hurtState) && animator != null)
+        {
+            PlayState(hurtState);
+            hurtUntil = Time.time + GetClipLength(hurtState);
+            playingHurt = true;
         }
     }
 
-    private void Die() 
+    private void Die()
     {
         isDead = true;
+        rb.simulated = false;
+
         OnDied?.Invoke(this);
-        
-        if (xpGemPrefab != null) {
+
+        if (xpGemPrefab != null)
             Instantiate(xpGemPrefab, transform.position, Quaternion.identity);
+
+        if (animator != null && deathStates != null && deathStates.Length > 0)
+            StartCoroutine(DeathRoutine());
+        else
+            Destroy(gameObject);
+    }
+
+    private IEnumerator DeathRoutine()
+    {
+        foreach (string state in deathStates)
+        {
+            if (string.IsNullOrEmpty(state)) continue;
+            if (!animator.HasState(0, Animator.StringToHash(state))) continue;
+
+            PlayState(state);
+            yield return new WaitForSeconds(GetClipLength(state));
         }
 
         Destroy(gameObject);
+    }
+
+    private void PlayState(string stateName)
+    {
+        if (animator == null || string.IsNullOrEmpty(stateName)) return;
+
+        int hash = Animator.StringToHash(stateName);
+        if (!animator.HasState(0, hash)) return;
+
+        animator.Play(hash, 0, 0f);
+    }
+
+    private float GetClipLength(string clipName)
+    {
+        if (animator != null && animator.runtimeAnimatorController != null)
+        {
+            foreach (AnimationClip clip in animator.runtimeAnimatorController.animationClips)
+            {
+                if (clip.name == clipName)
+                    return clip.length;
+            }
+        }
+
+        return 0.3f;
+    }
+
+    private void ValidateAnimationStates()
+    {
+        if (animator == null) return;
+
+        CheckState(moveState);
+        CheckState(hurtState);
+
+        if (deathStates != null)
+        {
+            foreach (string state in deathStates)
+                CheckState(state);
+        }
+    }
+
+    private void CheckState(string stateName)
+    {
+        if (string.IsNullOrEmpty(stateName)) return;
+
+        if (!animator.HasState(0, Animator.StringToHash(stateName)))
+            Debug.LogWarning($"EnemyController on '{name}': no Animator state named '{stateName}'.", this);
     }
 }
