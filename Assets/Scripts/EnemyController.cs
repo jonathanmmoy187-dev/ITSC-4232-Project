@@ -26,11 +26,20 @@ public class EnemyController : MonoBehaviour
 
     public event Action<EnemyController> OnDied;
 
+    private const float PoisonTickInterval = 0.5f;
+
     private Rigidbody2D rb;
     private Transform target;
     private bool isDead;
     private bool playingHurt;
     private float hurtUntil;
+
+    // Status effects
+    private float poisonDps;
+    private float poisonTimeLeft;
+    private float poisonTickTimer;
+    private float slowMultiplier = 1f;
+    private float slowTimeLeft;
 
     private void Awake()
     {
@@ -55,6 +64,15 @@ public class EnemyController : MonoBehaviour
 
     private void Update()
     {
+        if (isDead) {
+            return;
+        }
+
+        UpdateStatusEffects();
+        if (isDead) {
+            return;
+        }
+
         // After the hurt animation has played, go back to the normal movement animation.
         if (playingHurt && !isDead && Time.time >= hurtUntil)
         {
@@ -103,6 +121,13 @@ public class EnemyController : MonoBehaviour
         }
     }
 
+    // --------------------------------------------------------------- DAMAGE
+
+    public void ScaleHealth(float multiplier) {
+        maxHealth *= Mathf.Max(0.1f, multiplier);
+        CurrentHealth = maxHealth;
+    }
+
     public void TakeDamage(float amount)
     {
         if (isDead) return;
@@ -123,6 +148,101 @@ public class EnemyController : MonoBehaviour
             playingHurt = true;
         }
     }
+
+    private void ApplyDamage(float amount, bool showHurt) {
+        if (isDead) return;
+
+        CurrentHealth -= amount;
+
+        if (CurrentHealth <= 0f) {
+            Die();
+            return;
+        }
+
+        if (showHurt && !string.IsNullOrEmpty(hurtState) && animator != null) {
+            PlayState(hurtState);
+            hurtUntil = Time.time + GetClipLength(hurtState);
+            playingHurt = true;
+        }
+    }
+
+    // ------------------------------------------------------ STATUS EFFECTS
+
+    public void ApplyPoison(float damagePerSecond, float duration) {
+        if (isDead || damagePerSecond <= 0f || duration <= 0f) {
+            return;
+        }
+
+        if (poisonTimeLeft <= 0f) {
+            poisonTickTimer = 0f;
+        }
+
+        //Strongest poison takes effect
+        poisonDps = Mathf.Max(poisonDps, damagePerSecond);
+        //refresh duration when hit again
+        poisonTimeLeft = Mathf.Max(poisonTimeLeft, duration);
+        UpdateTint();
+    }
+
+    public void ApplySlow(float multiplier, float duration) {
+        if (isDead || duration <= 0f) {
+            return;
+        }
+
+        multiplier = Mathf.Clamp(multiplier, 0.05f, 1f);
+
+        //Strongest poison takes effect
+        slowMultiplier = Mathf.Min(slowMultiplier, multiplier);
+        //refresh duration when hit again
+        slowTimeLeft = Mathf.Max(slowTimeLeft, duration);
+        UpdateTint();
+    }
+
+    private void UpdateStatusEffects() {
+        bool changed = false;
+
+        if (poisonTimeLeft > 0f) {
+            poisonTimeLeft -= Time.deltaTime;
+            poisonTickTimer += Time.deltaTime;
+
+            if (poisonTickTimer >= PoisonTickInterval) {
+                poisonTickTimer -= PoisonTickInterval;
+                ApplyDamage(poisonDps * PoisonTickInterval, false);
+                if (isDead) {
+                    return;
+                }
+            if ( poisonTimeLeft <= 0f) {
+                poisonDps = 0f;
+                changed = true;
+            }
+            }
+        }
+        if (slowTimeLeft > 0f) {
+            slowTimeLeft -= Time.deltaTime;
+
+            if (slowTimeLeft <= 0f) {
+                slowMultiplier = 1f;
+                changed = true;
+            }
+        }
+
+        if (changed) {
+            UpdateTint();
+        }
+    }
+
+    //Changes Tint depending on status effects
+    private void UpdateTint() {
+        if (spriteRenderer == null) return;
+
+        Color tint = Color.white;
+        if (slowTimeLeft > 0f) tint *= new Color(0.55f, 0.8f, 1f);
+        if (poisonTimeLeft > 0f) tint *= new Color(0.55f, 1f, 0.55f);
+
+        spriteRenderer.color = tint;
+    }
+
+    // --------------------------------------------------------------- DEATH
 
     private void Die()
     {
@@ -153,6 +273,8 @@ public class EnemyController : MonoBehaviour
 
         Destroy(gameObject);
     }
+
+    // ----------------------------------------------------------- ANIMATION
 
     private void PlayState(string stateName)
     {

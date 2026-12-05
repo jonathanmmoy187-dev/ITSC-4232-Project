@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections;
 
 public class AutoWeapon : MonoBehaviour
 {
@@ -19,12 +20,22 @@ public class AutoWeapon : MonoBehaviour
     [SerializeField] private float cooldown = 1f;
     [SerializeField] private float range = 6f;
 
+    [Header("Burst")]
+    [SerializeField] private int burstCount = 1;
+    [SerializeField] private float burstInterval = 0.15f;
+
+    [Header("On-Hit Effects")]
+    [SerializeField] private HitEffects hitEffects = new HitEffects();
+
     public string DisplayName => string.IsNullOrEmpty(weaponName) ? name : weaponName;
     public string Description => description;
     public Sprite Icon => icon;
 
     private float timer;
     private int attackHash;
+    private float attackClipLength;
+    private bool isBursting;
+    private bool isSetupValid;
 
     private void Awake() 
     {
@@ -36,7 +47,37 @@ public class AutoWeapon : MonoBehaviour
 
             attackPivot.SetParent(null);
             attackPivot.localScale = Vector3.one;
+            attackPivot.position = transform.position;
+
+            // Keep the projectile hidden until a shot's animation turns it on, even if it
+            // was left visible in the prefab. The animation re-enables these when it plays.
+            foreach (SpriteRenderer sr in attackPivot.GetComponentsInChildren<SpriteRenderer>())
+                sr.enabled = false;
+            foreach (Collider2D col in attackPivot.GetComponentsInChildren<Collider2D>())
+                col.enabled = false;
         }
+        attackClipLength = GetAttackClipLength();
+    }
+
+    private void Start()
+    {
+        // Check the setup once, while the template is still active.
+        if (attackPivot == null || attackAnimator == null || hitbox == null)
+        {
+            Debug.LogWarning("AutoWeapon: assign Attack Pivot, Attack Animator, and Hitbox.", this);
+        }
+        else if (!attackAnimator.HasState(0, attackHash))
+        {
+            Debug.LogWarning($"AutoWeapon: no state named '{attackState}' in the projectile's Animator.", this);
+        }
+        else
+        {
+            isSetupValid = true;
+        }
+
+        // The original pivot is now just a template. Hide it; shots are copies of it.
+        if (attackPivot != null)
+            attackPivot.gameObject.SetActive(false);
     }
 
     private void OnDestroy()
@@ -49,6 +90,8 @@ public class AutoWeapon : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        if (isBursting) return;
+
         timer += Time.deltaTime;
         if (timer < cooldown) return;
 
@@ -56,8 +99,25 @@ public class AutoWeapon : MonoBehaviour
         //Will stay ready instead of resetting
         if (target == null) return;
 
-        Fire(target);
+        StartCoroutine(BurstRoutine(target));
         timer = 0f;   
+    }
+
+    private IEnumerator BurstRoutine(EnemyController firstTarget) {
+        isBursting = true;
+
+        for (int i = 0; i< burstCount; i++) {
+            EnemyController target = (i == 0) ? firstTarget : FindClosestEnemy();
+            if (target == null) break;
+
+            Fire(target);
+
+            if (i < burstCount -1) {
+                yield return new WaitForSeconds(burstInterval);
+            }
+        }
+
+        isBursting = false;
     }
 
     private EnemyController FindClosestEnemy() 
@@ -81,24 +141,46 @@ public class AutoWeapon : MonoBehaviour
 
     private void Fire(EnemyController target)
     {
-        if (attackPivot == null || attackAnimator == null || hitbox == null) {
-            Debug.LogWarning("AutoWeapon: assign Attack Pivot, Attack Animator, and Hitbox.", this);
-            return;
-        }
-
-        if (!attackAnimator.HasState(0, attackHash)) {
-            Debug.LogWarning($"AutoWeapon: no state named '{attackState}' in the projectile's Animator.", this);
-            return;
-        }
-
-        // Start at the player and aim at the target.
-        attackPivot.position = transform.position;
+        if (!isSetupValid) return;
 
         Vector2 dir = (Vector2)target.transform.position - (Vector2)transform.position;
         float angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
-        attackPivot.rotation = Quaternion.Euler(0f, 0f, angle);
 
-        hitbox.BeginAttack(damage);
-        attackAnimator.Play(attackHash, 0, 0f);   // restart the clip from the first frame
+        // Spawn a fresh copy of the template at the weapon, already aimed at the target.
+        GameObject shot = Instantiate(attackPivot.gameObject, transform.position, Quaternion.Euler(0f, 0f, angle));
+        shot.SetActive(true);
+
+        AttackHitbox shotHitbox = shot.GetComponentInChildren<AttackHitbox>();
+        Animator shotAnimator = shot.GetComponentInChildren<Animator>();
+
+        if (shotHitbox == null || shotAnimator == null)
+        {
+            Destroy(shot);
+            return;
+        }
+
+        shotHitbox.BeginAttack(damage, hitEffects);
+        shotAnimator.Play(attackHash, 0, 0f);   // start the clip from the first frame
+
+        // Clean the copy up once its animation has finished.
+        Destroy(shot, attackClipLength > 0f ? attackClipLength + 0.1f : 3f);
+    }
+
+    private float GetAttackClipLength() {
+        if (attackAnimator != null && attackAnimator.runtimeAnimatorController != null) {
+            foreach (AnimationClip clip in attackAnimator.runtimeAnimatorController.animationClips) {
+                if (clip.name == attackState) {
+                    return clip.length;
+                }
+            }
+        }
+        return 0f;
+    }
+
+    // Shows the attack range when the object is selected.
+    private void OnDrawGizmosSelected()
+    {
+        Gizmos.color = Color.yellow;
+        Gizmos.DrawWireSphere(transform.position, range);
     }
 }

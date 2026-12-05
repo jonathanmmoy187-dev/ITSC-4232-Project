@@ -243,7 +243,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AutoWeapon
   weaponName: IceShard
-  description: High Damage, High Range, High Cooldown
+  description: High Range,, High Damage,  High Cooldown
   icon: {fileID: 1007990655151992599, guid: 36ce263d9996aa5428896b459b24d43e, type: 3}
   attackPivot: {fileID: 3241924228631362185}
   attackAnimator: {fileID: 7603512373040881027}
