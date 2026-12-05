@@ -9,8 +9,8 @@ public class PlayerExperience : MonoBehaviour
     [SerializeField] private int xpFirstLevel = 5;
     [SerializeField] private int xpIncreasePerLevel = 8;
 
-    public int level { get; private set; } = 1;
-    public int currentXP { get; private set; }
+    public int Level { get; private set; } = 1;
+    public int CurrentXP { get; private set; }
     public int XPToNextLevel { get; private set; }
 
     public event Action<int, int> OnXPChanged;
@@ -26,7 +26,7 @@ public class PlayerExperience : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        OnXPChanged?.Invoke(currentXP, XPToNextLevel);
+        OnXPChanged?.Invoke(CurrentXP, XPToNextLevel);
     }
 
     private void OnDestroy()
@@ -36,16 +36,16 @@ public class PlayerExperience : MonoBehaviour
 
     public void AddXP(int amount)
     {
-        currentXP += amount;
+        CurrentXP += amount;
 
-        while (currentXP >= XPToNextLevel)
+        while (CurrentXP >= XPToNextLevel)
         {
-            currentXP -= XPToNextLevel;
-            level++;
-            XPToNextLevel = xpFirstLevel + (level - 1) * xpIncreasePerLevel;
-            OnLevelUp?.Invoke(level);
+            CurrentXP -= XPToNextLevel;
+            Level++;
+            XPToNextLevel = xpFirstLevel + (Level - 1) * xpIncreasePerLevel;
+            OnLevelUp?.Invoke(Level);
         }
-        OnXPChanged?.Invoke(currentXP, XPToNextLevel);
+        OnXPChanged?.Invoke(CurrentXP, XPToNextLevel);
     }
 
 }
