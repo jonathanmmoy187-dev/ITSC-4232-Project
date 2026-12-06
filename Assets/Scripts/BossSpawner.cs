@@ -14,6 +14,9 @@ public class BossSpawner : MonoBehaviour
     [Header("Difficulty")]
     [SerializeField] private float healthGrowthPerLevel = 0.2f;
 
+    //Lets the UI know a boss spawned
+    public static event System.Action<EnemyController> OnBossSpawned;
+
     //All boss spawners in the scene
     private static readonly List<BossSpawner> allSpawners = new List<BossSpawner>();
 
@@ -90,6 +93,8 @@ public class BossSpawner : MonoBehaviour
         //Bosses get more health as the run goes on
         float healthMultiplier = 1f + (level - 1) * healthGrowthPerLevel;
         boss.ScaleHealth(healthMultiplier);
+
+        OnBossSpawned?.Invoke(boss);
     }
 
     //Shows the spawn point in the Scene view

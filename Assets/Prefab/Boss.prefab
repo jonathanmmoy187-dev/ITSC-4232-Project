@@ -12,8 +12,8 @@ GameObject:
   - component: {fileID: 8102614956196219636}
   - component: {fileID: 3702548929834803563}
   - component: {fileID: 2050416837988803152}
-  - component: {fileID: 453114527312098776}
   - component: {fileID: 3717459207281588915}
+  - component: {fileID: 201599466735868026}
   m_Layer: 0
   m_Name: Boss
   m_TagString: Untagged
@@ -132,15 +132,42 @@ MonoBehaviour:
   moveSpeed: 3
   maxHealth: 100
   contactDamage: 25
-  xpGemPrefab: {fileID: 8226665197004504913, guid: 28d65c7c34e50234dbacc75bce4fe2ff, type: 3}
+  xpGemPrefab: {fileID: 1836189430805026066, guid: 497dbe676d1852a48976a7236bb4b8e0, type: 3}
   spriteRenderer: {fileID: 0}
   animator: {fileID: 0}
   moveState: mimic_walk
   hurtState: mimic_hurt
   deathStates:
   - mimic_death
---- !u!58 &453114527312098776
-CircleCollider2D:
+--- !u!50 &3717459207281588915
+Rigidbody2D:
+  serializedVersion: 5
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4423884128593474534}
+  m_BodyType: 0
+  m_Simulated: 1
+  m_UseFullKinematicContacts: 0
+  m_UseAutoMass: 0
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_GravityScale: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_Interpolate: 0
+  m_SleepingMode: 1
+  m_CollisionDetection: 0
+  m_Constraints: 0
+--- !u!70 &201599466735868026
+CapsuleCollider2D:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -173,32 +200,6 @@ CircleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0}
-  m_Radius: 0.32
---- !u!50 &3717459207281588915
-Rigidbody2D:
-  serializedVersion: 5
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4423884128593474534}
-  m_BodyType: 0
-  m_Simulated: 1
-  m_UseFullKinematicContacts: 0
-  m_UseAutoMass: 0
-  m_Mass: 1
-  m_LinearDamping: 0
-  m_AngularDamping: 0.05
-  m_GravityScale: 1
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_Interpolate: 0
-  m_SleepingMode: 1
-  m_CollisionDetection: 0
-  m_Constraints: 0
+  m_Offset: {x: 0.013540349, y: -0.0019570212}
+  m_Size: {x: 0.43685216, y: 0.2511284}
+  m_Direction: 1
