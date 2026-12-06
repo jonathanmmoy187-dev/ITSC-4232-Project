@@ -129,7 +129,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4d9d299ca6d1cf1458bedb9e5e2090c2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyController
-  moveSpeed: 2
+  moveSpeed: 2.5
   maxHealth: 10
   contactDamage: 5
   xpGemPrefab: {fileID: 8226665197004504913, guid: 28d65c7c34e50234dbacc75bce4fe2ff, type: 3}
