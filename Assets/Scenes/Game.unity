@@ -181399,7 +181399,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d929339baeddb544dba5f3f993855666, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RunManager
-  runDuration: 10
+  runDuration: 180
   finalBossPrefab: {fileID: 6266722431985488948, guid: eb38d5fd3f621234b8ac404669af0ef0, type: 3}
   bossSpawnPoint: {fileID: 0}
   spawnDistanceFromPlayer: 8
