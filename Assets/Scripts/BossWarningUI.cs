@@ -30,9 +30,17 @@ public class BossWarningUI : MonoBehaviour
 
     private void HandleBossSpawned(EnemyController boss)
     {
+        Show(message);
+    }
+
+    //Lets other scripts show their own message (final boss, stat boost)
+    public void Show(string text)
+    {
         if (warningText == null) return;
 
-        warningText.text = message;
+        //If a message is already showing (e.g. boss + stat boost on the same level), show both
+        bool alreadyShowing = warningText.gameObject.activeSelf && Time.unscaledTime < hideAt;
+        warningText.text = alreadyShowing ? warningText.text + "\n" + text : text;
         warningText.gameObject.SetActive(true);
         hideAt = Time.unscaledTime + showTime;
     }

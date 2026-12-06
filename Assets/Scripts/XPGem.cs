@@ -16,6 +16,12 @@ public class XPGem : MonoBehaviour
         
     }
 
+    //Used by the XP magnet to pull this gem in from anywhere
+    public void Attract()
+    {
+        attracted = true;
+    }
+
     // Update is called once per frame
     void Update()
     {

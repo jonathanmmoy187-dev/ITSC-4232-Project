@@ -44,6 +44,19 @@ public class PlayerController : MonoBehaviour
     public event Action<float, float> OnHealthChanged; 
     public event Action OnDeath;
 
+    //Used by the level 10/20/30 stat boost
+    public void AddMaxHealth(float amount, bool healFully)
+    {
+        maxHealth += amount;
+        CurrentHealth = healFully ? maxHealth : CurrentHealth + amount;
+        OnHealthChanged?.Invoke(CurrentHealth, maxHealth);
+    }
+
+    public void MultiplyMoveSpeed(float multiplier)
+    {
+        moveSpeed *= multiplier;
+    }
+
     private Rigidbody2D rb;
     private float invincibleUntil;
     private bool isDead;

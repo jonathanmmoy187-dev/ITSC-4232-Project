@@ -128,6 +128,15 @@ public class EnemyController : MonoBehaviour
         CurrentHealth = maxHealth;
     }
 
+    //Make enemies faster and hit harder as the run goes on
+    public void ScaleSpeed(float multiplier) {
+        moveSpeed *= Mathf.Max(0.1f, multiplier);
+    }
+
+    public void ScaleDamage(float multiplier) {
+        contactDamage *= Mathf.Max(0.1f, multiplier);
+    }
+
     public void TakeDamage(float amount)
     {
         if (isDead) return;

@@ -29,6 +29,8 @@ public class EnemySpawner : MonoBehaviour
 
     [Header("Difficulty")]
     [SerializeField] private float healthGrowthPerLevel = 0.2f;
+    [SerializeField] private float speedGrowthPerLevel = 0.03f;
+    [SerializeField] private float damageGrowthPerLevel = 0.1f;
 
     public float ElapsedTime { get; private set; }
     public int AliveCount { get; private set; }
@@ -89,6 +91,11 @@ public class EnemySpawner : MonoBehaviour
         if (PlayerExperience.Instance != null)
             healthMultiplier += (PlayerExperience.Instance.Level - 1) * healthGrowthPerLevel;
         enemy.ScaleHealth(healthMultiplier);
+
+        //Speed and damage also go up with level
+        int levelsGained = PlayerExperience.Instance != null ? PlayerExperience.Instance.Level - 1 : 0;
+        enemy.ScaleSpeed(1f + levelsGained * speedGrowthPerLevel);
+        enemy.ScaleDamage(1f + levelsGained * damageGrowthPerLevel);
 
         AliveCount++;
         enemy.OnDied += HandleEnemyDied;
