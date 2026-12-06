@@ -17,6 +17,8 @@ public class PlayerExperience : MonoBehaviour
 
     public event Action<int> OnLevelUp;
 
+    private float xpRemainder;
+
     private void Awake()
     {
         Instance = this;
@@ -36,6 +38,11 @@ public class PlayerExperience : MonoBehaviour
 
     public void AddXP(int amount)
     {
+        //Permanent XP bonus
+        float boosted = amount * PermanentUpgrades.XPMultiplier + xpRemainder;
+        amount = Mathf.FloorToInt(boosted);
+        xpRemainder = boosted - amount;
+
         CurrentXP += amount;
 
         while (CurrentXP >= XPToNextLevel)

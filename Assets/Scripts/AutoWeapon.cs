@@ -167,7 +167,7 @@ public class AutoWeapon : MonoBehaviour
             return;
         }
 
-        shotHitbox.BeginAttack(damage, hitEffects);
+        shotHitbox.BeginAttack(damage * PermanentUpgrades.DamageMultiplier, hitEffects);
         shotAnimator.Play(attackHash, 0, 0f);   // start the clip from the first frame
 
         // Clean the copy up once its animation has finished.

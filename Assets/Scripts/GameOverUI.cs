@@ -11,10 +11,13 @@ public class GameOverUI : MonoBehaviour
     [SerializeField] private GameObject panel;
     [SerializeField] private TMP_Text timeText;
     [SerializeField] private TMP_Text levelText;
+    [SerializeField] private TMP_Text coinsText;
 
     [Header("Settings")]
     [SerializeField] private float delay = 1.5f;
     [SerializeField] private string mainMenuSceneName = "Main_Menu";
+    [SerializeField] private int secondsPerCoin = 10;
+    [SerializeField] private int coinsPerLevel = 5;
 
     [Header("References (found from the Player if left empty)")]
     [SerializeField] private PlayerController player;
@@ -60,6 +63,11 @@ public class GameOverUI : MonoBehaviour
     {
         float survived = Time.timeSinceLevelLoad;
 
+        //Give coins right away so they're saved even if the player quits
+        int level = experience != null ? experience.Level : 1;
+        int coins = (int)survived / Mathf.Max(1, secondsPerCoin) + level * coinsPerLevel;
+        PermanentUpgrades.AddCoins(coins);
+
         yield return new WaitForSecondsRealtime(delay);
 
         if (timeText != null)
@@ -70,6 +78,9 @@ public class GameOverUI : MonoBehaviour
 
         if (levelText != null && experience != null)
             levelText.text = $"Level Reached: {experience.Level}";
+
+        if (coinsText != null)
+            coinsText.text = $"+{coins} Coins (Total: {PermanentUpgrades.Coins})";
 
         panel.SetActive(true);
         Time.timeScale = 0f;

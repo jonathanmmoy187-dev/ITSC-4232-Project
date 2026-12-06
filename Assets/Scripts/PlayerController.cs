@@ -24,8 +24,8 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private Animator animator;
     [SerializeField] private string idleState = "Idle";
     [SerializeField] private string walkState = "Walk";
-    [SerializeField] private string hurtState = "Hurt";        // ← ADDED
-    [SerializeField] private string deathState = "Die";        // ← ADDED
+    [SerializeField] private string hurtState = "Hurt";
+    [SerializeField] private string deathState = "Die";
     [SerializeField] private float crossFadeTime = 0.1f;
 
     //Used for terrain collisions and path buffs
@@ -63,6 +63,7 @@ public class PlayerController : MonoBehaviour
         if (visualRoot == null)
             visualRoot = animator != null ? animator.transform : transform;
 
+        maxHealth += PermanentUpgrades.BonusMaxHealth;
         CurrentHealth = maxHealth;
     }
 
@@ -88,7 +89,7 @@ public class PlayerController : MonoBehaviour
                 FaceDirection(MoveDirection.x > 0f);
         }
 
-        // ← CHANGED: don't cut the hurt animation off with idle/walk
+        //Don't cut the hurt animation off with idle/walk
         if (Time.time >= hurtUntil)
             PlayState(isMoving ? walkState : idleState);
     }
@@ -97,7 +98,7 @@ public class PlayerController : MonoBehaviour
     {
         if (isDead) return;
 
-        Vector2 step = MoveDirection * (moveSpeed * GetRoadSpeed(rb.position) * Time.fixedDeltaTime);
+        Vector2 step = MoveDirection * (moveSpeed * PermanentUpgrades.MoveSpeedMultiplier * GetRoadSpeed(rb.position) * Time.fixedDeltaTime);
         Vector2 newPos = rb.position;
 
         // Test X and Y separately so the player slides along the shoreline
@@ -147,7 +148,7 @@ public class PlayerController : MonoBehaviour
         currentStateHash = hash;
     }
 
-    // ← ADDED: plays a state immediately from its first frame, even if it is
+    //Plays a state immediately from its first frame, even if it is
     // already playing (so the hurt animation restarts on each hit).
     private bool PlayStateNow(string stateName)
     {
@@ -165,7 +166,7 @@ public class PlayerController : MonoBehaviour
         return true;
     }
 
-    // ← ADDED: length of the animation clip with this name (falls back to 0.3s)
+    //Length of the animation clip with this name (falls back to 0.3s)
     private float GetClipLength(string clipName)
     {
         if (animator != null && animator.runtimeAnimatorController != null)
@@ -207,7 +208,7 @@ public class PlayerController : MonoBehaviour
             return;
         }
 
-        // ← ADDED: play the hurt animation (restarts if hit again)
+        //Play the hurt animation (restarts if hit again)
         if (PlayStateNow(hurtState))
             hurtUntil = Time.time + GetClipLength(hurtState);
     }

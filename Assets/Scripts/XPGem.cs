@@ -27,7 +27,7 @@ public class XPGem : MonoBehaviour
         Vector3 target = player.transform.position;
         float distance = Vector2.Distance(transform.position, target);
 
-        if (!attracted && distance <= magnetRange) {
+        if (!attracted && distance <= magnetRange * PermanentUpgrades.PickupRangeMultiplier) {
             attracted = true;
         }
 
