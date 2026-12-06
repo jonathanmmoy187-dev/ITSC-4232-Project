@@ -31,6 +31,14 @@ public class AutoWeapon : MonoBehaviour
     public string Description => description;
     public Sprite Icon => icon;
 
+    public float Damage => damage;
+    public float Cooldown => cooldown;
+    public float Range => range;
+
+    public void AddDamage(float amount) => damage += amount;
+    public void ReduceCooldown(float amount, float minimum) => cooldown = Mathf.Max(minimum, cooldown - amount);
+    public void AddRange(float amount) => range += amount;
+
     private float timer;
     private int attackHash;
     private float attackClipLength;

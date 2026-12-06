@@ -52,11 +52,16 @@ MonoBehaviour:
   attackAnimator: {fileID: 8247121475066451025}
   hitbox: {fileID: 4110023987980195983}
   attackState: Poison
-  damage: 3
+  damage: 0
   cooldown: 4
   range: 8
   burstCount: 1
   burstInterval: 0.15
+  hitEffects:
+    poisonDamagePerSecond: 5
+    poisonDuration: 3
+    slowMultiplier: 1
+    slowDuration: 0
 --- !u!1 &4783045352659477175
 GameObject:
   m_ObjectHideFlags: 0

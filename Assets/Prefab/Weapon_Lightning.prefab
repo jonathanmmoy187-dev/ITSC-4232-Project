@@ -242,7 +242,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8ec74dae6bcb54e4c91db2409d154d64, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AutoWeapon
-  weaponName: Lightning Bolt
+  weaponName: Lightning
   description: Short Range, Low Damage, Short Cooldown
   icon: {fileID: -5866206305415717018, guid: 7bfddbcebc3de1a4bb88107e337b4e8e, type: 3}
   attackPivot: {fileID: 1381722441205901147}
@@ -254,3 +254,8 @@ MonoBehaviour:
   range: 3
   burstCount: 12
   burstInterval: 0.15
+  hitEffects:
+    poisonDamagePerSecond: 0
+    poisonDuration: 0
+    slowMultiplier: 1
+    slowDuration: 0

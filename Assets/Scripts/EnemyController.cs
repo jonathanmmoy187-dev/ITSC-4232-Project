@@ -95,7 +95,7 @@ public class EnemyController : MonoBehaviour
         }
 
         Vector2 direction = ((Vector2)target.position - rb.position).normalized;
-        rb.MovePosition(rb.position + direction * (moveSpeed * Time.fixedDeltaTime));
+        rb.MovePosition(rb.position + direction * (moveSpeed * slowMultiplier * Time.fixedDeltaTime));
 
         // Face the player (assumes sprite faces right by default)
         if (spriteRenderer != null && Mathf.Abs(direction.x) > 0.01f)
@@ -211,10 +211,10 @@ public class EnemyController : MonoBehaviour
                 if (isDead) {
                     return;
                 }
+            }
             if ( poisonTimeLeft <= 0f) {
                 poisonDps = 0f;
                 changed = true;
-            }
             }
         }
         if (slowTimeLeft > 0f) {

@@ -4,46 +4,30 @@ using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// When the player levels up, pauses the game and shows up to 3 random weapons
-/// (that the player doesn't own yet) to choose from. Picking one adds it to the
-/// WeaponInventory and resumes the game.
-///
-/// If the inventory is full, or there are no unowned weapons left in the pool,
-/// no menu is shown and the game keeps running.
-///
-/// Setup: put this on the Canvas (NOT on the panel itself, because the panel
-/// gets switched off and this script must stay active).
-/// </summary>
 public class LevelUpUI : MonoBehaviour
 {
     [System.Serializable]
     public class OptionUI
     {
         public Button button;
-        [Tooltip("Optional. If empty, the first text inside the button is used.")]
         public TMP_Text title;
-        [Tooltip("Optional.")]
         public TMP_Text description;
-        [Tooltip("Optional.")]
         public Image icon;
     }
 
     [Header("UI")]
-    [Tooltip("The panel that holds the buttons. It is hidden until a level-up happens.")]
     [SerializeField] private GameObject panel;
-    [Tooltip("The 3 choice buttons.")]
     [SerializeField] private OptionUI[] options = new OptionUI[3];
 
     [Header("Weapons")]
-    [Tooltip("Every weapon prefab that can be offered (not including the starter fireball).")]
     [SerializeField] private List<AutoWeapon> weaponPool = new List<AutoWeapon>();
 
     [Header("References (found automatically from the Player if left empty)")]
     [SerializeField] private PlayerExperience experience;
     [SerializeField] private WeaponInventory inventory;
+    [SerializeField] private WeaponUpgradeOptions upgradeOptions;
 
-    private readonly List<AutoWeapon> currentChoices = new List<AutoWeapon>();
+    private readonly List<WeaponUpgradeOptions.Choice> currentChoices = new List<WeaponUpgradeOptions.Choice>();
     private int pendingLevelUps;
     private bool isOpen;
 
@@ -57,6 +41,7 @@ public class LevelUpUI : MonoBehaviour
     {
         if (experience == null) experience = PlayerExperience.Instance;
         if (inventory == null && experience != null) inventory = experience.GetComponent<WeaponInventory>();
+        if (upgradeOptions == null) upgradeOptions = GetComponent<WeaponUpgradeOptions>();
 
         if (experience == null || inventory == null || panel == null)
         {
@@ -73,6 +58,12 @@ public class LevelUpUI : MonoBehaviour
 
             if (option.title == null)
                 option.title = option.button.GetComponentInChildren<TMP_Text>();
+            if (option.icon == null)
+            {
+                Transform iconChild = option.button.transform.Find("Icon");
+                if (iconChild != null)
+                    option.icon = iconChild.GetComponent<Image>();
+            }
 
             int index = i;   // copy, so each button remembers its own index
             option.button.onClick.AddListener(() => Choose(index));
@@ -127,33 +118,42 @@ public class LevelUpUI : MonoBehaviour
             option.button.gameObject.SetActive(hasChoice);
             if (!hasChoice) continue;
 
-            AutoWeapon weapon = currentChoices[i];
+            WeaponUpgradeOptions.Choice choice = currentChoices[i];
 
-            if (option.title != null) option.title.text = weapon.DisplayName;
-            if (option.description != null) option.description.text = weapon.Description;
+            if (option.title != null) option.title.text = choice.Title;
+            if (option.description != null) option.description.text = choice.Description;
             if (option.icon != null)
             {
-                option.icon.sprite = weapon.Icon;
-                option.icon.enabled = weapon.Icon != null;
+                option.icon.sprite = choice.Icon;
+                option.icon.enabled = choice.Icon != null;
             }
         }
     }
 
-    private void BuildChoices()
+     private void BuildChoices()
     {
         currentChoices.Clear();
 
-        if (inventory.IsFull) return;
-
-        // Weapons the player doesn't have yet.
+        // Weapons the player doesn't have yet (none if the inventory is full).
         List<AutoWeapon> candidates = new List<AutoWeapon>();
-        foreach (AutoWeapon weapon in weaponPool)
+        if (!inventory.IsFull)
         {
-            if (weapon != null && !inventory.Has(weapon))
-                candidates.Add(weapon);
+            foreach (AutoWeapon weapon in weaponPool)
+            {
+                if (weapon != null && !inventory.Has(weapon))
+                    candidates.Add(weapon);
+            }
         }
 
-        // Shuffle (Fisher-Yates), then take up to 3.
+        // nothing new gives upgrades instead
+        if (candidates.Count == 0)
+        {
+            if (upgradeOptions != null)
+                currentChoices.AddRange(upgradeOptions.BuildChoices(inventory.gameObject, options.Length));
+            return;
+        }
+
+        // Shuffle take up to 3.
         for (int i = candidates.Count - 1; i > 0; i--)
         {
             int j = Random.Range(0, i + 1);
@@ -162,14 +162,23 @@ public class LevelUpUI : MonoBehaviour
 
         int count = Mathf.Min(options.Length, candidates.Count);
         for (int i = 0; i < count; i++)
-            currentChoices.Add(candidates[i]);
+        {
+            AutoWeapon weapon = candidates[i];
+            currentChoices.Add(new WeaponUpgradeOptions.Choice
+            {
+                Title = weapon.DisplayName,
+                Description = weapon.Description,
+                Icon = weapon.Icon,
+                Apply = () => inventory.AddWeapon(weapon)
+            });
+        }
     }
 
     private void Choose(int index)
     {
         if (index < 0 || index >= currentChoices.Count) return;
 
-        inventory.AddWeapon(currentChoices[index]);
+        currentChoices[index].Apply?.Invoke();
 
         // If several levels were gained at once, show the next menu; otherwise resume.
         if (pendingLevelUps > 0)

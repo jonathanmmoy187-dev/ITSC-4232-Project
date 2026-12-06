@@ -22,10 +22,10 @@ public class PlayerController : MonoBehaviour
 
     [Header("Animation")]
     [SerializeField] private Animator animator;
-    [Tooltip("Exact name of the idle state in your Animator Controller.")]
     [SerializeField] private string idleState = "Idle";
-    [Tooltip("Exact name of the walk/run state in your Animator Controller.")]
     [SerializeField] private string walkState = "Walk";
+    [SerializeField] private string hurtState = "Hurt";        // ← ADDED
+    [SerializeField] private string deathState = "Die";        // ← ADDED
     [SerializeField] private float crossFadeTime = 0.1f;
 
     //Used for terrain collisions and path buffs
@@ -48,6 +48,7 @@ public class PlayerController : MonoBehaviour
     private float invincibleUntil;
     private bool isDead;
     private int currentStateHash;
+    private float hurtUntil;
 
     private void Awake()
     {
@@ -87,7 +88,9 @@ public class PlayerController : MonoBehaviour
                 FaceDirection(MoveDirection.x > 0f);
         }
 
-        PlayState(isMoving ? walkState : idleState);
+        // ← CHANGED: don't cut the hurt animation off with idle/walk
+        if (Time.time >= hurtUntil)
+            PlayState(isMoving ? walkState : idleState);
     }
 
     private void FixedUpdate()
@@ -144,6 +147,38 @@ public class PlayerController : MonoBehaviour
         currentStateHash = hash;
     }
 
+    // ← ADDED: plays a state immediately from its first frame, even if it is
+    // already playing (so the hurt animation restarts on each hit).
+    private bool PlayStateNow(string stateName)
+    {
+        if (animator == null || string.IsNullOrEmpty(stateName)) return false;
+
+        int hash = Animator.StringToHash(stateName);
+        if (!animator.HasState(0, hash))
+        {
+            Debug.LogWarning($"PlayerController: no Animator state named '{stateName}'.", this);
+            return false;
+        }
+
+        animator.Play(hash, 0, 0f);
+        currentStateHash = 0;   // so idle/walk plays again once the hurt animation is done
+        return true;
+    }
+
+    // ← ADDED: length of the animation clip with this name (falls back to 0.3s)
+    private float GetClipLength(string clipName)
+    {
+        if (animator != null && animator.runtimeAnimatorController != null)
+        {
+            foreach (AnimationClip clip in animator.runtimeAnimatorController.animationClips)
+            {
+                if (clip.name == clipName)
+                    return clip.length;
+            }
+        }
+        return 0.3f;
+    }
+
     private Vector2 ReadInput()
     {
         Vector2 input = Vector2.zero;
@@ -169,7 +204,12 @@ public class PlayerController : MonoBehaviour
 
         if (CurrentHealth <= 0f) {
             Die();
+            return;
         }
+
+        // ← ADDED: play the hurt animation (restarts if hit again)
+        if (PlayStateNow(hurtState))
+            hurtUntil = Time.time + GetClipLength(hurtState);
     }
 
     public void Heal(float amount) 
@@ -184,6 +224,8 @@ public class PlayerController : MonoBehaviour
     {
         isDead = true;
         rb.linearVelocity = Vector2.zero;
+        MoveDirection = Vector2.zero;
+        PlayStateNow(deathState);
         OnDeath?.Invoke();
         //ToDo: Add game over screen
     }

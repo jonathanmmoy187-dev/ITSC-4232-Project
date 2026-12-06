@@ -252,3 +252,10 @@ MonoBehaviour:
   damage: 10
   cooldown: 5
   range: 12
+  burstCount: 1
+  burstInterval: 0.15
+  hitEffects:
+    poisonDamagePerSecond: 0
+    poisonDuration: 0
+    slowMultiplier: 0.4
+    slowDuration: 3
