@@ -70223,6 +70223,59 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!1 &244986956
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 244986958}
+  - component: {fileID: 244986957}
+  m_Layer: 0
+  m_Name: Magnet Spawner (3)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &244986957
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 244986956}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f449b44057601a04ba3d45f076e9d3bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::XPSpawner
+  pickupPrefab: {fileID: 6775943190847359042, guid: 2ac1229cbafd8224a9fb7d0ece7f83a2, type: 3}
+  container: {fileID: 0}
+  startTime: 120
+  interval: 30
+  maxAlive: 1
+  minDistance: 0
+  maxDistance: 3
+  groundTilemap: {fileID: 165523528}
+  blockedTilemap: {fileID: 705418528}
+--- !u!4 &244986958
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 244986956}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 4.3, y: -18.6, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &288009348
 GameObject:
   m_ObjectHideFlags: 0
@@ -178675,6 +178728,59 @@ TilemapCollider2D:
   m_MaximumTileChangeCount: 1000
   m_ExtrusionFactor: 0
   m_UseDelaunayMesh: 0
+--- !u!1 &722503765
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 722503767}
+  - component: {fileID: 722503766}
+  m_Layer: 0
+  m_Name: Magnet Spawner (2)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &722503766
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 722503765}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f449b44057601a04ba3d45f076e9d3bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::XPSpawner
+  pickupPrefab: {fileID: 6775943190847359042, guid: 2ac1229cbafd8224a9fb7d0ece7f83a2, type: 3}
+  container: {fileID: 0}
+  startTime: 120
+  interval: 30
+  maxAlive: 1
+  minDistance: 0
+  maxDistance: 3
+  groundTilemap: {fileID: 165523528}
+  blockedTilemap: {fileID: 705418528}
+--- !u!4 &722503767
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 722503765}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 16.7, y: 18.36, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &810554688
 GameObject:
   m_ObjectHideFlags: 0
@@ -181239,6 +181345,59 @@ Transform:
   - {fileID: 1377946884}
   m_Father: {fileID: 1789218896}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1491881682
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1491881684}
+  - component: {fileID: 1491881683}
+  m_Layer: 0
+  m_Name: Magnet Spawner (1)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1491881683
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1491881682}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f449b44057601a04ba3d45f076e9d3bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::XPSpawner
+  pickupPrefab: {fileID: 6775943190847359042, guid: 2ac1229cbafd8224a9fb7d0ece7f83a2, type: 3}
+  container: {fileID: 0}
+  startTime: 120
+  interval: 30
+  maxAlive: 1
+  minDistance: 0
+  maxDistance: 3
+  groundTilemap: {fileID: 165523528}
+  blockedTilemap: {fileID: 705418528}
+--- !u!4 &1491881684
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1491881682}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 22.08, y: -5.86, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1506022483
 GameObject:
   m_ObjectHideFlags: 0
@@ -181399,7 +181558,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d929339baeddb544dba5f3f993855666, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RunManager
-  runDuration: 180
+  runDuration: 600
   finalBossPrefab: {fileID: 6266722431985488948, guid: eb38d5fd3f621234b8ac404669af0ef0, type: 3}
   bossSpawnPoint: {fileID: 0}
   spawnDistanceFromPlayer: 8
@@ -187047,6 +187206,59 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1806127287}
   m_CullTransparentMesh: 1
+--- !u!1 &1808288233
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1808288235}
+  - component: {fileID: 1808288234}
+  m_Layer: 0
+  m_Name: Magnet Spawner (4)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1808288234
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1808288233}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f449b44057601a04ba3d45f076e9d3bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::XPSpawner
+  pickupPrefab: {fileID: 6775943190847359042, guid: 2ac1229cbafd8224a9fb7d0ece7f83a2, type: 3}
+  container: {fileID: 0}
+  startTime: 120
+  interval: 30
+  maxAlive: 1
+  minDistance: 0
+  maxDistance: 3
+  groundTilemap: {fileID: 165523528}
+  blockedTilemap: {fileID: 705418528}
+--- !u!4 &1808288235
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1808288233}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -24.3, y: 31.5, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1855236386
 GameObject:
   m_ObjectHideFlags: 0
@@ -187432,6 +187644,59 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1893948415}
   m_CullTransparentMesh: 1
+--- !u!1 &1908593447
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1908593449}
+  - component: {fileID: 1908593448}
+  m_Layer: 0
+  m_Name: Magnet Spawner
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1908593448
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1908593447}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f449b44057601a04ba3d45f076e9d3bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::XPSpawner
+  pickupPrefab: {fileID: 6775943190847359042, guid: 2ac1229cbafd8224a9fb7d0ece7f83a2, type: 3}
+  container: {fileID: 0}
+  startTime: 120
+  interval: 30
+  maxAlive: 1
+  minDistance: 0
+  maxDistance: 3
+  groundTilemap: {fileID: 165523528}
+  blockedTilemap: {fileID: 705418528}
+--- !u!4 &1908593449
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1908593447}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -20.98, y: -2.14, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1945875247
 GameObject:
   m_ObjectHideFlags: 0
@@ -188291,3 +188556,8 @@ SceneRoots:
   - {fileID: 1864540857}
   - {fileID: 1207223504}
   - {fileID: 1541646084}
+  - {fileID: 1908593449}
+  - {fileID: 1491881684}
+  - {fileID: 722503767}
+  - {fileID: 244986958}
+  - {fileID: 1808288235}

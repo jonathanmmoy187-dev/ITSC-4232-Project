@@ -130,7 +130,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyController
   moveSpeed: 6
-  maxHealth: 1
+  maxHealth: 250
   contactDamage: 50
   xpGemPrefab: {fileID: 1836189430805026066, guid: 497dbe676d1852a48976a7236bb4b8e0, type: 3}
   spriteRenderer: {fileID: 0}
